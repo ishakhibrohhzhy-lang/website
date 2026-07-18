@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile representing an employee or administrator.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nip": { "type": "string" },
+        "nama": { "type": "string" },
+        "email": { "type": "string" },
+        "password": { "type": "string" },
+        "jabatan": { "type": "string" },
+        "divisi": { "type": "string" },
+        "foto": { "type": "string" },
+        "no_hp": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "hr", "karyawan"] },
+        "status": { "type": "string", "enum": ["aktif", "nonaktif"] },
+        "joinedAt": { "type": "string" }
+      },
+      "required": ["id", "nip", "nama", "email", "jabatan", "divisi", "role", "status"]
+    },
+    "Kehadiran": {
+      "title": "Kehadiran",
+      "description": "Attendance record for an employee on a specific date.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "nip": { "type": "string" },
+        "nama": { "type": "string" },
+        "divisi": { "type": "string" },
+        "tanggal": { "type": "string" },
+        "jamMasuk": { "type": "string" },
+        "jamKeluar": { "type": "string" },
+        "status": { "type": "string", "enum": ["hadir", "terlambat", "izin", "sakit", "alpa"] },
+        "lokasiMasuk": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          },
+          "required": ["latitude", "longitude"]
+        },
+        "lokasiKeluar": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          },
+          "required": ["latitude", "longitude"]
+        },
+        "fotoMasuk": { "type": "string" },
+        "fotoKeluar": { "type": "string" },
+        "catatan": { "type": "string" },
+        "verifiedByGemini": { "type": "boolean" },
+        "selfieFeedback": { "type": "string" }
+      },
+      "required": ["id", "userId", "nip", "nama", "divisi", "tanggal", "status"]
+    },
+    "Izin": {
+      "title": "Izin",
+      "description": "Leave or permission request submitted by an employee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "user_id": { "type": "string" },
+        "nip": { "type": "string" },
+        "nama": { "type": "string" },
+        "divisi": { "type": "string" },
+        "tanggalMulai": { "type": "string" },
+        "tanggal_mulai": { "type": "string" },
+        "tanggalSelesai": { "type": "string" },
+        "tanggal_selesai": { "type": "string" },
+        "jenisIzin": { "type": "string", "enum": ["izin", "sakit", "cuti"] },
+        "jenis_izin": { "type": "string", "enum": ["izin", "sakit", "cuti"] },
+        "alasan": { "type": "string" },
+        "statusApproval": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "approvedBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "nip", "nama", "divisi", "tanggalMulai", "tanggalSelesai", "jenisIzin", "alasan", "statusApproval", "createdAt"]
+    },
+    "OfficeSettings": {
+      "title": "OfficeSettings",
+      "description": "Geofencing and work shift configuration for the office.",
+      "type": "object",
+      "properties": {
+        "officeName": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radius": { "type": "number" },
+        "shiftStart": { "type": "string" },
+        "shiftEnd": { "type": "string" },
+        "shiftTolerance": { "type": "number" }
+      },
+      "required": ["officeName", "latitude", "longitude", "radius", "shiftStart", "shiftEnd", "shiftTolerance"]
+    },
+    "Penggajian": {
+      "title": "Penggajian",
+      "description": "Payroll and monthly pay slip record for an employee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "nip": { "type": "string" },
+        "nama": { "type": "string" },
+        "jabatan": { "type": "string" },
+        "divisi": { "type": "string" },
+        "periodeBulan": { "type": "string" },
+        "periodeTahun": { "type": "string" },
+        "totalHadir": { "type": "number" },
+        "totalAlpha": { "type": "number" },
+        "totalTerlambat": { "type": "number" },
+        "totalLemburJam": { "type": "number" },
+        "gajiPokok": { "type": "number" },
+        "tunjTransport": { "type": "number" },
+        "tunjMakan": { "type": "number" },
+        "tunjJabatan": { "type": "number" },
+        "tunjKesehatan": { "type": "number" },
+        "totalTunjangan": { "type": "number" },
+        "totalLembur": { "type": "number" },
+        "potonganAlpha": { "type": "number" },
+        "potonganTerlambat": { "type": "number" },
+        "bpjsKes": { "type": "number" },
+        "pph21": { "type": "number" },
+        "totalPotongan": { "type": "number" },
+        "gajiBersih": { "type": "number" },
+        "tanggalBayar": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "approved", "dibayar"] }
+      },
+      "required": ["id", "userId", "nip", "nama", "periodeBulan", "periodeTahun", "gajiPokok", "gajiBersih", "status"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles collection."
+    },
+    "kehadiran/{kehadiranId}": {
+      "schema": "Kehadiran",
+      "description": "Attendance logs collection."
+    },
+    "izin/{izinId}": {
+      "schema": "Izin",
+      "description": "Leave requests collection."
+    },
+    "settings/{settingId}": {
+      "schema": "OfficeSettings",
+      "description": "Office and shift configurations collection."
+    },
+    "penggajian/{penggajianId}": {
+      "schema": "Penggajian",
+      "description": "Monthly payroll logs and slips."
+    }
+  }
+}

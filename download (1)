@@ -1,0 +1,236 @@
+import React, { useState } from "react";
+import { LogIn, ShieldAlert, Users, UserCheck, Key, Mail } from "lucide-react";
+import { User } from "../types";
+import { collection, query, where, getDocs } from "firebase/firestore";
+import { db } from "../lib/firebase";
+
+interface LoginScreenProps {
+  onLoginSuccess: (user: User) => void;
+}
+
+export default function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) {
+      setErrorMsg("Email and password are required");
+      return;
+    }
+
+    setLoading(true);
+    setErrorMsg("");
+
+    try {
+      const usersRef = collection(db, "users");
+      const q = query(usersRef, where("email", "==", email.trim().toLowerCase()));
+      const querySnapshot = await getDocs(q);
+
+      if (querySnapshot.empty) {
+        setErrorMsg("Email is not registered");
+        setLoading(false);
+        return;
+      }
+
+      let userFound: User | null = null;
+      querySnapshot.forEach((doc) => {
+        const u = doc.data() as User;
+        // Verify password (plain text checking for simulated db auth in this demo context)
+        if (u.password === password) {
+          userFound = { ...u, id: doc.id };
+        }
+      });
+
+      if (userFound) {
+        onLoginSuccess(userFound);
+      } else {
+        setErrorMsg("Incorrect password");
+      }
+    } catch (err: any) {
+      console.error("Login error:", err);
+      setErrorMsg("Failed to log in. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async (demoEmail: string, demoPassword: string) => {
+    setLoading(true);
+    setErrorMsg("");
+    try {
+      const usersRef = collection(db, "users");
+      const q = query(usersRef, where("email", "==", demoEmail));
+      const querySnapshot = await getDocs(q);
+
+      if (!querySnapshot.empty) {
+        querySnapshot.forEach((doc) => {
+          onLoginSuccess({ ...(doc.data() as User), id: doc.id });
+        });
+      } else {
+        setErrorMsg("Failed to load demo user");
+      }
+    } catch (err) {
+      setErrorMsg("Connection failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
+        <div>
+          <div className="flex justify-center">
+            <div className="bg-indigo-600 p-3 rounded-2xl text-white shadow-lg">
+              <UserCheck className="h-10 w-10" />
+            </div>
+          </div>
+          <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900">
+            Online Attendance System
+          </h2>
+          <p className="mt-2 text-center text-sm text-gray-600">
+            Clock in and out using selfies & GPS Geofence location
+          </p>
+        </div>
+
+        {errorMsg && (
+          <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-md flex items-start space-x-2">
+            <ShieldAlert className="h-5 w-5 text-red-500 mt-0.5 shrink-0" />
+            <p className="text-sm text-red-700">{errorMsg}</p>
+          </div>
+        )}
+
+        <form className="mt-8 space-y-6" onSubmit={handleLogin}>
+          <div className="space-y-4 rounded-md">
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                Email Address
+              </label>
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Mail className="h-5 w-5 text-gray-400" />
+                </span>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10 block w-full rounded-lg border border-gray-300 py-2.5 px-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                  placeholder="name@company.com"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Key className="h-5 w-5 text-gray-400" />
+                </span>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pl-10 block w-full rounded-lg border border-gray-300 py-2.5 px-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                  placeholder="••••••••"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 shadow-md hover:shadow-lg transition-all duration-150 disabled:bg-indigo-400"
+            >
+              {loading ? (
+                <span className="flex items-center space-x-2">
+                  <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  <span>Processing...</span>
+                </span>
+              ) : (
+                <span className="flex items-center space-x-2">
+                  <LogIn className="h-5 w-5" />
+                  <span>Log In to System</span>
+                </span>
+              )}
+            </button>
+          </div>
+        </form>
+
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center" aria-hidden="true">
+            <div className="w-full border-t border-gray-200"></div>
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="px-3 bg-white text-gray-500 font-medium">Or Quick Access (Demo Logins)</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={() => handleDemoLogin("admin@absensi.com", "admin123")}
+            disabled={loading}
+            className="flex flex-col items-center justify-center p-3 border border-gray-200 rounded-xl hover:bg-indigo-50 hover:border-indigo-300 text-left transition-all duration-150 group cursor-pointer"
+          >
+            <span className="text-xs font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full mb-1">
+              Admin (HR)
+            </span>
+            <span className="text-xs text-gray-800 font-medium text-center">Budi Santoso</span>
+            <span className="text-[10px] text-gray-400">admin123</span>
+          </button>
+
+          <button
+            onClick={() => handleDemoLogin("hr@absensi.com", "hr123")}
+            disabled={loading}
+            className="flex flex-col items-center justify-center p-3 border border-gray-200 rounded-xl hover:bg-emerald-50 hover:border-emerald-300 text-left transition-all duration-150 group cursor-pointer"
+          >
+            <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full mb-1">
+              HR Operations
+            </span>
+            <span className="text-xs text-gray-800 font-medium text-center">Siti Aminah</span>
+            <span className="text-[10px] text-gray-400">hr123</span>
+          </button>
+
+          <button
+            onClick={() => handleDemoLogin("karyawan@absensi.com", "karyawan123")}
+            disabled={loading}
+            className="flex flex-col items-center justify-center p-3 border border-gray-200 rounded-xl hover:bg-amber-50 hover:border-amber-300 text-left transition-all duration-150 group cursor-pointer"
+          >
+            <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full mb-1">
+              Employee 1
+            </span>
+            <span className="text-xs text-gray-800 font-medium text-center">Adit Pratama</span>
+            <span className="text-[10px] text-gray-400">karyawan123</span>
+          </button>
+
+          <button
+            onClick={() => handleDemoLogin("karyawan2@absensi.com", "karyawan123")}
+            disabled={loading}
+            className="flex flex-col items-center justify-center p-3 border border-gray-200 rounded-xl hover:bg-rose-50 hover:border-rose-300 text-left transition-all duration-150 group cursor-pointer"
+          >
+            <span className="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full mb-1">
+              Employee 2
+            </span>
+            <span className="text-xs text-gray-800 font-medium text-center">Riska Amalia</span>
+            <span className="text-[10px] text-gray-400">karyawan123</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

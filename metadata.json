@@ -1,0 +1,11 @@
+{
+  "name": "Online Attendance & HR System",
+  "description": "An online employee attendance system featuring GPS Geofencing verification, selfie photo uploads, leave request processing, and AI-powered HR analytics (Gemini AI).",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
